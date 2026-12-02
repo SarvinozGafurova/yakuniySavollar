@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Papkalar Simulyatsiyasi (10 daqiqa)</title>
+  <style>
+    :root {
+      --bg-main: #0b0d10;
+      --bg-panel: #14181f;
+      --bg-card: #1b2029;
+      --border: #2a313d;
+      --text-main: #e6ebf2;
+      --text-muted: #98a2b3;
+      --accent: #6e788a;
+      --accent-hover: #8590a3;
+      --danger-bg: rgba(148, 64, 64, 0.16);
+      --danger-border: rgba(200, 90, 90, 0.45);
+      --ok-bg: rgba(75, 130, 95, 0.18);
+      --ok-border: rgba(105, 175, 130, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top, #171b22 0%, var(--bg-main) 70%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 820px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7c8798;
+    }
+
+    .dot.active {
+      background: #c2c8d1;
+      box-shadow: 0 0 10px rgba(200, 210, 225, 0.7);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4b5565, #9aa5b4);
+      transition: width 0.25s linear;
+    }
+
+    .log-box {
+      background: #0e1116;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      height: 190px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: #b8c2d1;
+      margin-bottom: 18px;
+    }
+
+    .log-line {
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .notice {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #f0c4c4;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .notice.show {
+      display: block;
+    }
+
+    .done-banner {
+      display: none;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: #d3ecd9;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .done-banner.show {
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button, a.nav-link {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button.primary {
+      background: #2c3442;
+      border-color: #465266;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #384254;
+    }
+
+    button:hover:not(:disabled), a.nav-link:hover {
+      background: #252c38;
+      border-color: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .locked-link {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 640px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="panel">
+      <div class="header">
+        <div class="badge">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">Kutilmoqda</span>
+        </div>
+        <div class="badge">Davomiyligi: 10:00 (600 soniya)</div>
+      </div>
+
+      <h1>Virtual papkalar yaratish simulyatsiyasi</h1>
+      <p class="sub">
+        Faqat vizual va o‘quv simulyatsiyasi: brauzer ichida 10 daqiqa davomida
+        <code>papka_0001</code> dan <code>papka_1000</code> gacha virtual papkalar yaratiladi.
+        Kompyuterdagi haqiqiy fayllarga tegilmaydi.
+      </p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Virtual papkalar</div>
+          <div class="stat-value"><span id="folderCount">0</span> / 1000</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">O‘tgan vaqt</div>
+          <div class="stat-value" id="elapsedTime">00:00</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Qolgan vaqt</div>
+          <div class="stat-value" id="remainingTime">10:00</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap" aria-label="Jarayon ko‘rsatkichi">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <div id="lockNotice" class="notice">
+        10 daqiqa yakunlanmaguncha boshqa sahifalarga o‘tish vaqtincha cheklangan.
+      </div>
+
+      <div id="doneBanner" class="done-banner">
+        10 daqiqa yakunlandi va jarayon avtomatik to‘xtadi. Endi «Chiqish» tugmasini bosib sahifadan chiqishingiz mumkin.
+      </div>
+
+      <div id="logBox" class="log-box" aria-live="polite">
+        <div class="log-line">[Tayyor] Boshlash uchun tugmani bosing.</div>
+      </div>
+
+      <div class="actions">
+        <button id="startBtn" class="primary" type="button">Boshlash (To‘liq ekran)</button>
+        <button id="exitBtn" type="button" style="display: none;">Chiqish</button>
+        <a id="externalLink" class="nav-link locked-link" href="https://t.me" target="_blank" rel="noopener noreferrer">
+          Telegramga o‘tish
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TOTAL_DURATION_MS = 10 * 60 * 1000; // 10 daqiqa = 600 soniya
+    const TOTAL_FOLDERS = 1000;
+
+    const startBtn = document.getElementById("startBtn");
+    const exitBtn = document.getElementById("exitBtn");
+    const externalLink = document.getElementById("externalLink");
+    const folderCountEl = document.getElementById("folderCount");
+    const elapsedTimeEl = document.getElementById("elapsedTime");
+    const remainingTimeEl = document.getElementById("remainingTime");
+    const progressBarEl = document.getElementById("progressBar");
+    const logBoxEl = document.getElementById("logBox");
+    const lockNoticeEl = document.getElementById("lockNotice");
+    const doneBannerEl = document.getElementById("doneBanner");
+    const statusDotEl = document.getElementById("statusDot");
+    const statusTextEl = document.getElementById("statusText");
+
+    let isRunning = false;
+    let isCompleted = false;
+    let startTime = 0;
+    let lastLoggedFolder = 0;
+    let tickInterval = null;
+
+    function formatMMSS(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function appendLog(text) {
+      const line = document.createElement("div");
+      line.className = "log-line";
+      line.textContent = text;
+      logBoxEl.appendChild(line);
+      logBoxEl.scrollTop = logBoxEl.scrollHeight;
+    }
+
+    async function enterFullscreenSafe() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (_) {
+        // Brauzer ruxsat bermasa ham sahifa o‘z ishini davom ettiradi
+      }
+    }
+
+    async function exitFullscreenSafe() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (_) {
+        // Xato chiqsa e’tiborsiz qoldiriladi
+      }
+    }
+
+    function updateLinkLockState() {
+      if (isRunning && !isCompleted) {
+        externalLink.classList.add("locked-link");
+        externalLink.setAttribute("aria-disabled", "true");
+      } else {
+        externalLink.classList.remove("locked-link");
+        externalLink.removeAttribute("aria-disabled");
+      }
+    }
+
+    function finishSimulation() {
+      clearInterval(tickInterval);
+      tickInterval = null;
+      isRunning = false;
+      isCompleted = true;
+
+      folderCountEl.textContent = String(TOTAL_FOLDERS);
+      elapsedTimeEl.textContent = "10:00";
+      remainingTimeEl.textContent = "00:00";
+      progressBarEl.style.width = "100%";
+
+      statusDotEl.classList.remove("active");
+      statusTextEl.textContent = "Yakunlandi";
+      lockNoticeEl.classList.remove("show");
+      doneBannerEl.classList.add("show");
+      exitBtn.style.display = "inline-block";
+      updateLinkLockState();
+
+      appendLog("[Yakunlandi] 10 daqiqa o‘tdi. 1000/1000 virtual papka yaratildi. «Chiqish» tugmasi faollashdi.");
+    }
+
+    function updateTick() {
+      const now = performance.now();
+      const elapsed = Math.min(TOTAL_DURATION_MS, now - startTime);
+      const remaining = TOTAL_DURATION_MS - elapsed;
+      const ratio = elapsed / TOTAL_DURATION_MS;
+
+      const currentFolder = Math.min(
+        TOTAL_FOLDERS,
+        Math.floor(ratio * TOTAL_FOLDERS)
+      );
+
+      folderCountEl.textContent = String(currentFolder);
+      elapsedTimeEl.textContent = formatMMSS(elapsed);
+      remainingTimeEl.textContent = formatMMSS(remaining);
+      progressBarEl.style.width = `${(ratio * 100).toFixed(2)}%`;
+
+      if (currentFolder > lastLoggedFolder) {
+        const stepStart = lastLoggedFolder + 1;
+        for (let i = stepStart; i <= currentFolder; i++) {
+          if (i === 1 || i % 25 === 0 || i === TOTAL_FOLDERS) {
+            const folderName = `papka_${String(i).padStart(4, "0")}`;
+            appendLog(`[Virtual] Yaratildi: ${folderName}`);
+          }
+        }
+        lastLoggedFolder = currentFolder;
+      }
+
+      if (elapsed >= TOTAL_DURATION_MS) {
+        finishSimulation();
+      }
+    }
+
+    startBtn.addEventListener("click", async () => {
+      if (isRunning) return;
+
+      isRunning = true;
+      isCompleted = false;
+      lastLoggedFolder = 0;
+      startTime = performance.now();
+
+      startBtn.disabled = true;
+      exitBtn.style.display = "none";
+      doneBannerEl.classList.remove("show");
+      lockNoticeEl.classList.remove("show");
+      logBoxEl.innerHTML = "";
+      folderCountEl.textContent = "0";
+      progressBarEl.style.width = "0%";
+      statusDotEl.classList.add("active");
+      statusTextEl.textContent = "Jarayon davom etmoqda";
+      updateLinkLockState();
+
+      appendLog("[Boshlandi] Malumotlar ko'chirilmoqda.");
+      await enterFullscreenSafe();
+
+      updateTick();
+      tickInterval = setInterval(updateTick, 250);
+    });
+
+    exitBtn.addEventListener("click", async () => {
+      if (!isCompleted) return;
+      await exitFullscreenSafe();
+      startBtn.disabled = false;
+      exitBtn.style.display = "none";
+      doneBannerEl.classList.remove("show");
+      statusTextEl.textContent = "Chiqildi";
+      updateLinkLockState();
+      appendLog("[Chiqish] To‘liq ekrandan chiqildi va tashqi havolalarga ruxsat berildi.");
+    });
+
+    externalLink.addEventListener("click", (event) => {
+      if (isRunning && !isCompleted) {
+        event.preventDefault();
+        lockNoticeEl.classList.add("show");
+        appendLog("[Cheklov] Malumotlaringiz ko'chiib olinyapti agar sahifadan chiqsangiz telefon automatic o'chiriladin.");
+      }
+    });
+
+    window.addEventListener("beforeunload", (event) => {
+      if (isRunning && !isCompleted) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    });
+  </script>
+</body>
+</html>
